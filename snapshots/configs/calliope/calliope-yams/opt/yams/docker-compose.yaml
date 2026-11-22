@@ -215,6 +215,7 @@ services:
       - ./cache:/app/cache
       - ${MEDIA_DIRECTORY}/downloads:/downloads        # Your download client's path
       - ${MEDIA_DIRECTORY}/books:/media                # Your audiobook library
+      - ${MEDIA_DIRECTORY}:/data                 # Matches qBittorrent path (/data/downloads)
       - ./pgdata:/var/lib/postgresql/data
       - ./redis:/var/lib/redis
     environment:

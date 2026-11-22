@@ -20,3 +20,14 @@
     value_template: "{{ value | replace('\"', '') }}"
     scan_interval: 315360000 # update every 10 years - force manual update only
 
+
+# AdGuard filtering service reachability (Safe Browsing / Parental control depend on it)
+- binary_sensor:
+    name: AdGuard Filtering Service
+    unique_id: adguard_filtering_service_reachable
+    command: 'curl -s -o /dev/null -m 6 https://family.adguard-dns.com/ && echo ON || echo OFF'
+    payload_on: "ON"
+    payload_off: "OFF"
+    device_class: connectivity
+    scan_interval: 60
+    command_timeout: 10

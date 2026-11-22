@@ -6393,3 +6393,152 @@
       title: 433 MHz sensor offline
       url: ''
   mode: queued
+- id: '1795215961765'
+  alias: 'Network – AdGuard health: Filtering service down, switch off Safe Browsing
+    and Parental control'
+  description: If AdGuard's filtering service (family.adguard-dns.com) is unreachable
+    for 3 minutes, its Safe Browsing and Parental control checks hang DNS lookups.
+    Turns those two switches off (only if on), records what it turned off, and sends
+    a Pushover. The restore automation turns them back on.
+  triggers:
+  - entity_id: binary_sensor.adguard_filtering_service
+    for:
+      minutes: 3
+    to: 'off'
+    trigger: state
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: switch.adguard_home_safe_browsing
+      state: 'on'
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.adguard_home_safe_browsing
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.adguard_guard_safe_browsing_turned_off
+  - if:
+    - condition: state
+      entity_id: switch.adguard_home_parental_control
+      state: 'on'
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.adguard_home_parental_control
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.adguard_guard_parental_control_turned_off
+  - action: notify.pushover_tim
+    data:
+      message: family.adguard-dns.com has been unreachable for 3 minutes, which makes
+        AdGuard drop DNS lookups. Safe Browsing and Parental control were switched
+        off to keep DNS working. They turn back on automatically once the service
+        has been healthy for 10 minutes.
+      target: tim-iphone,mac-studio
+      title: AdGuard filtering service down
+  - action: persistent_notification.create
+    data:
+      message: Safe Browsing and Parental control were switched off automatically.
+        They will be restored when family.adguard-dns.com has been healthy for 10
+        minutes.
+      notification_id: adguard_guard_tripped
+      title: AdGuard filtering service down
+  mode: single
+- id: '1795215971890'
+  alias: 'Network – AdGuard health: Filtering service healthy, restore Safe Browsing
+    and Parental control'
+  description: Turns back on only the switches the AdGuard health automation turned
+    off, once family.adguard-dns.com has been reachable for 10 minutes. Also checks
+    every 15 minutes so a Home Assistant restart cannot leave them off.
+  triggers:
+  - entity_id: binary_sensor.adguard_filtering_service
+    for:
+      minutes: 10
+    to: 'on'
+    trigger: state
+  - minutes: /15
+    trigger: time_pattern
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.adguard_filtering_service
+    for:
+      minutes: 10
+    state: 'on'
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: input_boolean.adguard_guard_safe_browsing_turned_off
+      state: 'on'
+    - condition: state
+      entity_id: input_boolean.adguard_guard_parental_control_turned_off
+      state: 'on'
+  actions:
+  - if:
+    - condition: state
+      entity_id: input_boolean.adguard_guard_safe_browsing_turned_off
+      state: 'on'
+    then:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.adguard_home_safe_browsing
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.adguard_guard_safe_browsing_turned_off
+  - if:
+    - condition: state
+      entity_id: input_boolean.adguard_guard_parental_control_turned_off
+      state: 'on'
+    then:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.adguard_home_parental_control
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.adguard_guard_parental_control_turned_off
+  - action: notify.pushover_tim
+    data:
+      message: family.adguard-dns.com has been healthy for 10 minutes. Safe Browsing
+        and Parental control have been switched back on.
+      target: tim-iphone,mac-studio
+      title: AdGuard filtering restored
+  - action: persistent_notification.create
+    data:
+      message: Safe Browsing and Parental control were switched back on automatically.
+      notification_id: adguard_guard_restored
+      title: AdGuard filtering restored
+  mode: single
+- id: '1795215973061'
+  alias: 'Network – AdGuard health: DNS not answering'
+  description: Alerts when lookups through AdGuard (10.1.1.23) have been failing for
+    5 minutes while a direct lookup via 1.1.1.1 still works, so AdGuard itself needs
+    attention. Notify only; makes no changes.
+  triggers:
+  - entity_id: sensor.dns_probe_via_adguard
+    for:
+      minutes: 5
+    to: unavailable
+    trigger: state
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.dns_probe_direct_1_1_1_1
+      state:
+      - unavailable
+      - unknown
+  actions:
+  - action: notify.pushover_tim
+    data:
+      message: Lookups through AdGuard (10.1.1.23) have failed for 5 minutes while
+        1.1.1.1 works. AdGuard itself needs attention. Check the Internet pop-up on
+        the maint view and AdGuard's error log.
+      target: tim-iphone,mac-studio
+      title: AdGuard DNS not answering
+  - action: persistent_notification.create
+    data:
+      message: Lookups via 10.1.1.23 failing for 5 minutes while 1.1.1.1 works.
+      notification_id: adguard_dns_not_answering
+      title: AdGuard DNS not answering
+  mode: single

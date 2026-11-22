@@ -1,7 +1,4 @@
 http:
-  pprof:
-    port: 6060
-    enabled: false
   doh:
     routes:
       - GET /dns-query
@@ -9,6 +6,9 @@ http:
       - GET /dns-query/{ClientID}
       - POST /dns-query/{ClientID}
     insecure_enabled: false
+  pprof:
+    port: 6060
+    enabled: false
   address: 10.1.1.23:80
   session_ttl: 30d
 users:
@@ -20,73 +20,71 @@ http_proxy: ""
 language: en
 theme: auto
 dns:
+  edns_client_subnet:
+    custom_ip: ""
+    enabled: false
+    use_custom: false
+  pending_requests:
+    enabled: true
+  ipset_file: ""
+  upstream_dns_file: ""
+  upstream_mode: parallel
   bind_hosts:
     - 10.1.1.23
-  port: 53
-  anonymize_client_ip: false
-  ratelimit: 20
-  ratelimit_subnet_len_ipv4: 24
-  ratelimit_subnet_len_ipv6: 56
   ratelimit_whitelist: []
-  refuse_any: true
-  upstream_dns:
-    - '#https://dns.adguard-dns.com/dns-query'
-    - '#https://family.adguard-dns.com/dns-query'
-    - 9.9.9.9
-    - 1.1.1.1
-  upstream_dns_file: ""
+  dns64_prefixes: []
+  private_networks: []
+  trusted_proxies:
+    - 127.0.0.0/8
+    - ::1/128
+  allowed_clients: []
+  blocked_hosts:
+    - version.bind
+    - id.server
+    - hostname.bind
+  bogus_nxdomain: []
   bootstrap_dns:
     - 9.9.9.10
     - 149.112.112.10
     - 2620:fe::10
     - 2620:fe::fe:10
+  disallowed_clients: []
   fallback_dns:
     - 9.9.9.9
     - 1.1.1.1
-  upstream_mode: load_balance
-  fastest_timeout: 1s
-  allowed_clients: []
-  disallowed_clients: []
-  blocked_hosts:
-    - version.bind
-    - id.server
-    - hostname.bind
-  trusted_proxies:
-    - 127.0.0.0/8
-    - ::1/128
-  cache_enabled: true
-  cache_size: 4194304
-  cache_ttl_min: 0
-  cache_ttl_max: 0
-  cache_optimistic: false
-  cache_optimistic_answer_ttl: 30s
-  cache_optimistic_max_age: 12h
-  bogus_nxdomain: []
-  aaaa_disabled: true
-  enable_dnssec: false
-  edns_client_subnet:
-    custom_ip: ""
-    enabled: false
-    use_custom: false
-  max_goroutines: 300
-  handle_ddr: true
   ipset: []
-  ipset_file: ""
-  bootstrap_prefer_ipv6: false
-  upstream_timeout: 10s
-  private_networks: []
-  use_private_ptr_resolvers: true
   local_ptr_upstreams:
     - 10.1.1.1:53
     - 1.1.1.1:53
-  use_dns64: false
-  dns64_prefixes: []
-  serve_http3: false
-  use_http3_upstreams: false
-  serve_plain_dns: true
+  upstream_dns:
+    - https://dns.quad9.net/dns-query
+    - https://security.cloudflare-dns.com/dns-query
+  cache_optimistic_answer_ttl: 30s
+  cache_optimistic_max_age: 12h
+  fastest_timeout: 1s
+  upstream_timeout: 10s
+  max_goroutines: 300
+  ratelimit_subnet_len_ipv4: 24
+  ratelimit_subnet_len_ipv6: 56
+  cache_ttl_max: 0
+  cache_ttl_min: 0
+  cache_size: 4194304
+  ratelimit: 20
+  port: 53
+  aaaa_disabled: true
+  anonymize_client_ip: false
+  bootstrap_prefer_ipv6: false
+  cache_enabled: true
+  cache_optimistic: false
+  enable_dnssec: false
+  handle_ddr: true
   hostsfile_enabled: true
-  pending_requests:
-    enabled: true
+  refuse_any: true
+  serve_http3: false
+  serve_plain_dns: true
+  use_dns64: false
+  use_http3_upstreams: false
+  use_private_ptr_resolvers: true
 tls:
   enabled: false
   server_name: ""
@@ -107,8 +105,8 @@ querylog:
   interval: 1d
   size_memory: 1000
   enabled: true
-  ignored_enabled: false
   file_enabled: true
+  ignored_enabled: false
 statistics:
   dir_path: ""
   ignored: []
@@ -140,6 +138,10 @@ filters:
     url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_60.txt
     name: HaGeZi's Xiaomi Tracker Blocklist
     id: 1733438460
+  - enabled: true
+    url: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt
+    name: HaGeZi's NSFW Blocklist
+    id: 1795157142
 whitelist_filters: []
 user_rules:
   - '@@||link.nzpost.co.nz^$important'
@@ -155,22 +157,22 @@ user_rules:
   - '@@||st-eu.dynamicyield.com^$important'
   - '@@||rcom-eu.dynamicyield.com^$important'
 dhcp:
-  enabled: false
-  interface_name: ""
-  local_domain_name: lan
   dhcpv4:
     gateway_ip: ""
-    subnet_mask: ""
     range_start: ""
     range_end: ""
-    lease_duration: 86400
-    icmp_timeout_msec: 1000
+    subnet_mask: ""
     options: []
+    icmp_timeout_msec: 1000
+    lease_duration: 86400
   dhcpv6:
     range_start: ""
     lease_duration: 86400
     ra_slaac_only: false
     ra_allow_slaac: false
+  interface_name: ""
+  local_domain_name: lan
+  enabled: false
 filtering:
   blocking_ipv4: ""
   blocking_ipv6: ""
@@ -382,8 +384,8 @@ filtering:
   blocked_response_ttl: 10
   filtering_enabled: true
   rewrites_enabled: true
-  parental_enabled: true
-  safebrowsing_enabled: true
+  parental_enabled: false
+  safebrowsing_enabled: false
   protection_enabled: true
 clients:
   runtime_sources:
@@ -536,16 +538,16 @@ clients:
       ignore_querylog: false
       ignore_statistics: false
 log:
-  enabled: true
   file: ""
+  max_age: 3
   max_backups: 0
   max_size: 100
-  max_age: 3
   compress: false
+  enabled: true
   local_time: false
   verbose: false
 os:
   group: ""
   user: ""
   rlimit_nofile: 0
-schema_version: 34
+schema_version: 35

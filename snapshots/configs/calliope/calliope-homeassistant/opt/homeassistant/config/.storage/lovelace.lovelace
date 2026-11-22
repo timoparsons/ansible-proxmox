@@ -2287,7 +2287,7 @@
                     },
                     {
                       "type": "iframe",
-                      "url": "https://www.metservice.com/maps-radar/rain/radar/Auckland?range=300&tab=real-time",
+                      "url": "https://www.metservice.com/maps-radar/rain/radar/Auckland?range=120&tab=real-time",
                       "aspect_ratio": "138%",
                       "grid_options": {
                         "columns": 12,
@@ -7650,6 +7650,56 @@
                       "type": "entities",
                       "entities": [
                         {
+                          "type": "section",
+                          "label": "AdGuard health"
+                        },
+                        {
+                          "entity": "binary_sensor.adguard_filtering_REDACTED,
+                          "name": "Filtering service (family.adguard-dns.com)"
+                        },
+                        {
+                          "entity": "sensor.dns_probe_via_adguard",
+                          "name": "Lookup via AdGuard"
+                        },
+                        {
+                          "entity": "sensor.dns_probe_direct_1_1_1_1",
+                          "name": "Lookup direct (1.1.1.1)"
+                        },
+                        {
+                          "entity": "sensor.adguard_home_average_processing_speed",
+                          "name": "Average processing time"
+                        },
+                        {
+                          "type": "conditional",
+                          "conditions": [
+                            {
+                              "entity": "input_boolean.adguard_guard_safe_browsing_turned_off",
+                              "state": "on"
+                            }
+                          ],
+                          "row": {
+                            "entity": "input_boolean.adguard_guard_safe_browsing_turned_off",
+                            "name": "Safe Browsing switched off by health guard"
+                          }
+                        },
+                        {
+                          "type": "conditional",
+                          "conditions": [
+                            {
+                              "entity": "input_boolean.adguard_guard_parental_control_turned_off",
+                              "state": "on"
+                            }
+                          ],
+                          "row": {
+                            "entity": "input_boolean.adguard_guard_parental_control_turned_off",
+                            "name": "Parental control switched off by health guard"
+                          }
+                        },
+                        {
+                          "type": "section",
+                          "label": "AdGuard controls"
+                        },
+                        {
                           "entity": "switch.adguard_home_protection"
                         },
                         {
@@ -9400,6 +9450,66 @@
                         "rows": "auto"
                       },
                       "type": "markdown"
+                    },
+                    {
+                      "card_type": "separator",
+                      "grid_options": {
+                        "columns": 12,
+                        "rows": "auto"
+                      },
+                      "icon": "",
+                      "name": "433 MHz sensors",
+                      "styles": ".bubble-icon-container { display: none !important; } .bubble-name-container { margin-left: 12px !important; } .bubble-name { font-size: 16px !important; font-weight: 500 !important; color: var(--secondary-text-color) !important; }",
+                      "sub_button": {
+                        "bottom": [],
+                        "main": []
+                      },
+                      "type": "custom:bubble-card"
+                    },
+                    {
+                      "card_mod": {
+                        "style": "ha-card { border: none !important; box-shadow: none !important; --ha-card-border-width: 0px; background: transparent !important; }"
+                      },
+                      "entity": "sensor.fineoffset_wh51_0de4e5_last_seen",
+                      "grid_options": {
+                        "columns": 12,
+                        "rows": "auto"
+                      },
+                      "icon": "mdi:sprout",
+                      "icon_color": "{% if states('sensor.fineoffset_wh51_0de4e5_last_seen') in ['unavailable','unknown'] %}orange{% else %}green{% endif %}",
+                      "primary": "Soil sensor (WH51)",
+                      "secondary": "{% set e = 'sensor.fineoffset_wh51_0de4e5_last_seen' %}{% set s = states(e) %}{% if s == 'unavailable' %}Offline since {{ as_local(states[e].last_changed).strftime('%a %-d %b, %H:%M') }} ({{ time_since(states[e].last_changed, 2) }} ago){% elif s == 'unknown' %}Waiting for first packet{% else %}Online · last heard {{ time_since(as_datetime(s), 2) }} ago{% endif %}",
+                      "type": "custom:mushroom-template-card"
+                    },
+                    {
+                      "card_mod": {
+                        "style": "ha-card { border: none !important; box-shadow: none !important; --ha-card-border-width: 0px; background: transparent !important; }"
+                      },
+                      "entity": "sensor.fineoffset_wh32_159_last_seen",
+                      "grid_options": {
+                        "columns": 12,
+                        "rows": "auto"
+                      },
+                      "icon": "mdi:thermometer",
+                      "icon_color": "{% if states('sensor.fineoffset_wh32_159_last_seen') in ['unavailable','unknown'] %}orange{% else %}green{% endif %}",
+                      "primary": "Outdoor sensor (WH32)",
+                      "secondary": "{% set e = 'sensor.fineoffset_wh32_159_last_seen' %}{% set s = states(e) %}{% if s == 'unavailable' %}Offline since {{ as_local(states[e].last_changed).strftime('%a %-d %b, %H:%M') }} ({{ time_since(states[e].last_changed, 2) }} ago){% elif s == 'unknown' %}Waiting for first packet{% else %}Online · last heard {{ time_since(as_datetime(s), 2) }} ago{% endif %}",
+                      "type": "custom:mushroom-template-card"
+                    },
+                    {
+                      "card_mod": {
+                        "style": "ha-card { border: none !important; box-shadow: none !important; --ha-card-border-width: 0px; background: transparent !important; }"
+                      },
+                      "entity": "binary_sensor.omg_lilygo_rtl_433_sys_connectivity",
+                      "grid_options": {
+                        "columns": 12,
+                        "rows": "auto"
+                      },
+                      "icon": "mdi:router-wireless",
+                      "icon_color": "{% if is_state('binary_sensor.omg_lilygo_rtl_433_sys_connectivity', 'on') %}green{% else %}orange{% endif %}",
+                      "primary": "LilyGO 433 MHz gateway",
+                      "secondary": "{% set c = 'binary_sensor.omg_lilygo_rtl_433_sys_connectivity' %}{% if states(c) == 'on' %}{% set u = states('sensor.omg_lilygo_rtl_433_sys_uptime') | int(0) %}Online · up {{ u // 86400 }}d {{ (u % 86400) // 3600 }}h{% else %}Offline since {{ as_local(states[c].last_changed).strftime('%a %-d %b, %H:%M') }} ({{ time_since(states[c].last_changed, 2) }} ago){% endif %}",
+                      "type": "custom:mushroom-template-card"
                     },
                     {
                       "card_type": "separator",
