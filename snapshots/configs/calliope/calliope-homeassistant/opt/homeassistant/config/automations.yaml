@@ -4988,28 +4988,65 @@
               | float * 60) | round }}'
           target:
             entity_id: timer.irrigation_timer_vegezone
-        - action: switch.turn_on
-          data: {}
-          target:
-            entity_id:
-            - switch.watervalve_vegezone_state
-        - wait_for_trigger:
-          - entity_id:
-            - timer.irrigation_timer_vegezone
-            from: active
-            to: idle
-            trigger: state
-        - action: counter.set_value
-          data:
-            value: '{{ states(''input_number.irrigation_frequency_vegezone'') | int
-              }}'
-          target:
-            entity_id: counter.irrigation_daysuntilnext_vegezone
-        - action: input_datetime.set_datetime
-          data:
-            datetime: '{{ now().isoformat() }}'
-          target:
-            entity_id: input_datetime.irrigation_last_vegezone
+        - repeat:
+            count: 3
+            sequence:
+            - if:
+              - condition: not
+                conditions:
+                - condition: state
+                  entity_id: switch.watervalve_vegezone_state
+                  state: 'on'
+              then:
+              - action: switch.turn_on
+                data: {}
+                target:
+                  entity_id:
+                  - switch.watervalve_vegezone_state
+              - continue_on_timeout: true
+                timeout: 00:03:00
+                wait_for_trigger:
+                - entity_id: switch.watervalve_vegezone_state
+                  to: 'on'
+                  trigger: state
+        - else:
+          - action: notify.pushover_tim
+            data:
+              message: Vege Zone valve did NOT open after 3 attempts (about 9 min).
+                Irrigation was NOT done. It will try again at the next scheduled run.
+              target: tim-iphone
+              title: Irrigation FAILED
+          - action: timer.cancel
+            target:
+              entity_id: timer.irrigation_timer_vegezone
+          if:
+          - condition: state
+            entity_id: switch.watervalve_vegezone_state
+            state: 'on'
+          then:
+          - action: timer.start
+            data:
+              duration: '{{ (states(''sensor.irrigation_adjustedduration_vegezone'')
+                | float * 60) | round }}'
+            target:
+              entity_id: timer.irrigation_timer_vegezone
+          - wait_for_trigger:
+            - entity_id:
+              - timer.irrigation_timer_vegezone
+              from: active
+              to: idle
+              trigger: state
+          - action: counter.set_value
+            data:
+              value: '{{ states(''input_number.irrigation_frequency_vegezone'') |
+                int }}'
+            target:
+              entity_id: counter.irrigation_daysuntilnext_vegezone
+          - action: input_datetime.set_datetime
+            data:
+              datetime: '{{ now().isoformat() }}'
+            target:
+              entity_id: input_datetime.irrigation_last_vegezone
       - conditions:
         - condition: state
           entity_id: input_boolean.irrigation_enable_vegezone
@@ -5074,28 +5111,65 @@
               | float * 60) | round }}'
           target:
             entity_id: timer.irrigation_timer_sprayzone
-        - action: switch.turn_on
-          data: {}
-          target:
-            entity_id:
-            - switch.watervalve_sprayzone_state
-        - wait_for_trigger:
-          - entity_id:
-            - timer.irrigation_timer_sprayzone
-            from: active
-            to: idle
-            trigger: state
-        - action: counter.set_value
-          data:
-            value: '{{ states(''input_number.irrigation_frequency_sprayzone'') | int
-              }}'
-          target:
-            entity_id: counter.irrigation_daysuntilnext_sprayzone
-        - action: input_datetime.set_datetime
-          data:
-            datetime: '{{ now().isoformat() }}'
-          target:
-            entity_id: input_datetime.irrigation_last_sprayzone
+        - repeat:
+            count: 3
+            sequence:
+            - if:
+              - condition: not
+                conditions:
+                - condition: state
+                  entity_id: switch.watervalve_sprayzone_state
+                  state: 'on'
+              then:
+              - action: switch.turn_on
+                data: {}
+                target:
+                  entity_id:
+                  - switch.watervalve_sprayzone_state
+              - continue_on_timeout: true
+                timeout: 00:03:00
+                wait_for_trigger:
+                - entity_id: switch.watervalve_sprayzone_state
+                  to: 'on'
+                  trigger: state
+        - else:
+          - action: notify.pushover_tim
+            data:
+              message: Spray Zone valve did NOT open after 3 attempts (about 9 min).
+                Irrigation was NOT done. It will try again at the next scheduled run.
+              target: tim-iphone
+              title: Irrigation FAILED
+          - action: timer.cancel
+            target:
+              entity_id: timer.irrigation_timer_sprayzone
+          if:
+          - condition: state
+            entity_id: switch.watervalve_sprayzone_state
+            state: 'on'
+          then:
+          - action: timer.start
+            data:
+              duration: '{{ (states(''sensor.irrigation_adjustedduration_sprayzone'')
+                | float * 60) | round }}'
+            target:
+              entity_id: timer.irrigation_timer_sprayzone
+          - wait_for_trigger:
+            - entity_id:
+              - timer.irrigation_timer_sprayzone
+              from: active
+              to: idle
+              trigger: state
+          - action: counter.set_value
+            data:
+              value: '{{ states(''input_number.irrigation_frequency_sprayzone'') |
+                int }}'
+            target:
+              entity_id: counter.irrigation_daysuntilnext_sprayzone
+          - action: input_datetime.set_datetime
+            data:
+              datetime: '{{ now().isoformat() }}'
+            target:
+              entity_id: input_datetime.irrigation_last_sprayzone
       - conditions:
         - condition: state
           entity_id: input_boolean.irrigation_enable_sprayzone
@@ -5170,28 +5244,65 @@
               | float * 60) | round }}'
           target:
             entity_id: timer.irrigation_timer_vegezone
-        - action: switch.turn_on
-          data: {}
-          target:
-            entity_id:
-            - switch.watervalve_vegezone_state
-        - wait_for_trigger:
-          - entity_id:
-            - timer.irrigation_timer_vegezone
-            from: active
-            to: idle
-            trigger: state
-        - action: counter.set_value
-          data:
-            value: '{{ states(''input_number.irrigation_frequency_vegezone'') | int
-              }}'
-          target:
-            entity_id: counter.irrigation_daysuntilnext_vegezone
-        - action: input_datetime.set_datetime
-          data:
-            datetime: '{{ now().isoformat() }}'
-          target:
-            entity_id: input_datetime.irrigation_last_vegezone
+        - repeat:
+            count: 3
+            sequence:
+            - if:
+              - condition: not
+                conditions:
+                - condition: state
+                  entity_id: switch.watervalve_vegezone_state
+                  state: 'on'
+              then:
+              - action: switch.turn_on
+                data: {}
+                target:
+                  entity_id:
+                  - switch.watervalve_vegezone_state
+              - continue_on_timeout: true
+                timeout: 00:03:00
+                wait_for_trigger:
+                - entity_id: switch.watervalve_vegezone_state
+                  to: 'on'
+                  trigger: state
+        - else:
+          - action: notify.pushover_tim
+            data:
+              message: Vege Zone valve did NOT open after 3 attempts (about 9 min).
+                Irrigation was NOT done. It will try again at the next scheduled run.
+              target: tim-iphone
+              title: Irrigation FAILED
+          - action: timer.cancel
+            target:
+              entity_id: timer.irrigation_timer_vegezone
+          if:
+          - condition: state
+            entity_id: switch.watervalve_vegezone_state
+            state: 'on'
+          then:
+          - action: timer.start
+            data:
+              duration: '{{ (states(''sensor.irrigation_adjustedduration_vegezone'')
+                | float * 60) | round }}'
+            target:
+              entity_id: timer.irrigation_timer_vegezone
+          - wait_for_trigger:
+            - entity_id:
+              - timer.irrigation_timer_vegezone
+              from: active
+              to: idle
+              trigger: state
+          - action: counter.set_value
+            data:
+              value: '{{ states(''input_number.irrigation_frequency_vegezone'') |
+                int }}'
+            target:
+              entity_id: counter.irrigation_daysuntilnext_vegezone
+          - action: input_datetime.set_datetime
+            data:
+              datetime: '{{ now().isoformat() }}'
+            target:
+              entity_id: input_datetime.irrigation_last_vegezone
       - conditions:
         - condition: state
           entity_id: input_boolean.irrigation_enable_vegezone
@@ -5256,28 +5367,65 @@
               | float * 60) | round }}'
           target:
             entity_id: timer.irrigation_timer_sprayzone
-        - action: switch.turn_on
-          data: {}
-          target:
-            entity_id:
-            - switch.watervalve_sprayzone_state
-        - wait_for_trigger:
-          - entity_id:
-            - timer.irrigation_timer_sprayzone
-            from: active
-            to: idle
-            trigger: state
-        - action: counter.set_value
-          data:
-            value: '{{ states(''input_number.irrigation_frequency_sprayzone'') | int
-              }}'
-          target:
-            entity_id: counter.irrigation_daysuntilnext_sprayzone
-        - action: input_datetime.set_datetime
-          data:
-            datetime: '{{ now().isoformat() }}'
-          target:
-            entity_id: input_datetime.irrigation_last_sprayzone
+        - repeat:
+            count: 3
+            sequence:
+            - if:
+              - condition: not
+                conditions:
+                - condition: state
+                  entity_id: switch.watervalve_sprayzone_state
+                  state: 'on'
+              then:
+              - action: switch.turn_on
+                data: {}
+                target:
+                  entity_id:
+                  - switch.watervalve_sprayzone_state
+              - continue_on_timeout: true
+                timeout: 00:03:00
+                wait_for_trigger:
+                - entity_id: switch.watervalve_sprayzone_state
+                  to: 'on'
+                  trigger: state
+        - else:
+          - action: notify.pushover_tim
+            data:
+              message: Spray Zone valve did NOT open after 3 attempts (about 9 min).
+                Irrigation was NOT done. It will try again at the next scheduled run.
+              target: tim-iphone
+              title: Irrigation FAILED
+          - action: timer.cancel
+            target:
+              entity_id: timer.irrigation_timer_sprayzone
+          if:
+          - condition: state
+            entity_id: switch.watervalve_sprayzone_state
+            state: 'on'
+          then:
+          - action: timer.start
+            data:
+              duration: '{{ (states(''sensor.irrigation_adjustedduration_sprayzone'')
+                | float * 60) | round }}'
+            target:
+              entity_id: timer.irrigation_timer_sprayzone
+          - wait_for_trigger:
+            - entity_id:
+              - timer.irrigation_timer_sprayzone
+              from: active
+              to: idle
+              trigger: state
+          - action: counter.set_value
+            data:
+              value: '{{ states(''input_number.irrigation_frequency_sprayzone'') |
+                int }}'
+            target:
+              entity_id: counter.irrigation_daysuntilnext_sprayzone
+          - action: input_datetime.set_datetime
+            data:
+              datetime: '{{ now().isoformat() }}'
+            target:
+              entity_id: input_datetime.irrigation_last_sprayzone
       - conditions:
         - condition: state
           entity_id: input_boolean.irrigation_enable_sprayzone
