@@ -128,11 +128,6 @@
         description: Video collaboration
         icon: https://img.logo.dev/frame.io?token=REDACTED
 
-    - Resilio:
-        href: http://resilio.calliope/gui/
-        description: Sync
-        icon: https://img.logo.dev/name/resilio?token=REDACTED&retina=true   
-        
     - DaVinci Resolve Server:
         href: http://resolve.timparsons.nz
         description: Calliope Database
@@ -291,6 +286,16 @@
         description: IP camera
         icon: hikvision.png
 
+    - Pocket ID:
+        href: https://id.timparsons.nz
+        description: Passkey login (SSO)
+        icon: pocket-id.png
+
+    - Tinyauth:
+        href: https://login.timparsons.nz
+        description: Login gate (Caddy forward auth)
+        icon: tinyauth.png
+
 
 - Smart Devices:
     - Bathroom 2:
@@ -431,17 +436,17 @@
 
 - Media Management:
     - Overseerr:
-        href: http://overseer.timparsons.nz
+        href: https://overseer.timparsons.nz
         description: Request management
         icon: overseerr.png
         
     - ReadMeABook:
-        href: http://readmeabook.timparsons.nz
+        href: https://readmeabook.timparsons.nz
         description: Audiobook manager
         icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/readmeabook.webp
 
     - Prowlarr:
-        href: http://prowlarr.timparsons.nz
+        href: https://prowlarr.timparsons.nz
         description: Indexer manager
         icon: prowlarr.png
 
@@ -451,17 +456,17 @@
         icon: audiomuse-ai.png
 
     - Radarr:
-        href: http://radarr.timparsons.nz
+        href: https://radarr.timparsons.nz
         description: Movies
         icon: radarr.png
         
     - Sonarr:
-        href: http://sonarr.timparsons.nz
+        href: https://sonarr.timparsons.nz
         description: TV Shows
         icon: sonarr.png
         
     - Lidarr:
-        href: http://lidarr.timparsons.nz
+        href: https://lidarr.timparsons.nz
         description: Music
         icon: lidarr.png
         
@@ -471,7 +476,7 @@
         icon: stash.png        
 
     - Bazarr:
-        href: http://bazarr.timparsons.nz
+        href: https://bazarr.timparsons.nz
         description: Subtitles
         icon: bazarr.png
         
@@ -485,12 +490,12 @@
 
 - Download Clients:
     - SABnzbd:
-        href: http://sabnzbd.timparsons.nz
+        href: https://sabnzbd.timparsons.nz
         description: Usenet downloader
         icon: sabnzbd.png
         
     - qBittorrent:
-        href: http://torrent.timparsons.nz
+        href: https://torrent.timparsons.nz
         description: VPN
         icon: qbittorrent.png
         

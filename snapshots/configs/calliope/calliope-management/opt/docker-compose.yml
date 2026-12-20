@@ -27,6 +27,8 @@ services:
       - AUTH_RATE_LIMIT_MAX=999999
       - AUTH_RATE_LIMIT_WINDOW=86400000 # 24 hours in milliseconds
 
+    extra_hosts:
+      - "n8n.timparsons.nz:10.1.1.24"
   ha-mcp:
     image: ghcr.io/homeassistant-ai/ha-mcp:latest
     container_name: ha-mcp-server

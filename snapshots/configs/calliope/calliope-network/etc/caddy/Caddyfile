@@ -1,6 +1,10 @@
 # Global options
 {
     #auto_https off
+    # 2026-12-19: HTTP/3 off (Plappa on iOS fails over QUIC)
+    servers {
+        protocols h1 h2
+    }
 }
 
 # Core Services
@@ -35,12 +39,6 @@ pbs.timparsons.nz {
 }
 
 # All other services - use http:// for internal access
-http://resilio.calliope {
-    reverse_proxy 10.1.1.10:28888 {
-        header_up Authorization "Basic REDACTED-LONG=="
-    }
-}
-
 http://calliope.synology {
     reverse_proxy 10.1.1.10:5500
 }
@@ -53,7 +51,14 @@ http://homeassistant.timparsons.nz {
     reverse_proxy 10.1.1.22:8443
 }
 
-http://homepage.timparsons.nz {
+homepage.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    # Tinyauth gate (CT 129), logs in through Pocket ID. Added 2026-12-17.
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.50:3000
 }
 
@@ -85,7 +90,10 @@ http://adguard.timparsons.nz {
     reverse_proxy 10.1.1.23
 }
 
-http://n8n.timparsons.nz {
+n8n.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
     reverse_proxy 10.1.1.31:5678
 }
 
@@ -96,7 +104,10 @@ http://pricebuddy.timparsons.nz {
 
 # Media
 
-http://audiobook.timparsons.nz {
+audiobook.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
     reverse_proxy 10.1.1.46:13378
 }
 
@@ -137,38 +148,112 @@ stash.timparsons.nz {
 
 # ARR Stack 
 
-http://radarr.timparsons.nz {
+radarr.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:7878
 }
 
-http://sonarr.timparsons.nz {
+sonarr.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:8989
 }
 
-http://lidarr.timparsons.nz {
+lidarr.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:8686
 }
 
-http://prowlarr.timparsons.nz {
+prowlarr.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:9696
 }
 
-http://bazarr.timparsons.nz {
+bazarr.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:6767
 }
 
-http://overseer.timparsons.nz {
+overseer.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:5055
 }
 
-http://sabnzbd.timparsons.nz {
+sabnzbd.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:8080
 }
 
-http://torrent.timparsons.nz {
+torrent.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:8081
 }
 
-http://readmeabook.timparsons.nz {
+readmeabook.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    forward_auth 10.1.1.29:3000 {
+        uri /api/auth/caddy
+    }
     reverse_proxy 10.1.1.51:3030
+}
+# Auth (CT 129): Pocket ID passkey login and Tinyauth forward_auth gate. Added 2026-12-17.
+id.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    # Pocket ID's MCP server is LAN-only: requests from the tunnel arrive from localhost
+    @tunnel_mcp {
+        path /api/admin/mcp*
+        remote_ip 127.0.0.1 ::1
+    }
+    respond @tunnel_mcp 403
+    reverse_proxy 10.1.1.29:1411
+}
+
+login.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    reverse_proxy 10.1.1.29:3000
 }

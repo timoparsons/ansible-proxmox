@@ -743,17 +743,45 @@
       filename: front_yard.jpg
       overwrite: true
       url: http://10.1.1.28:5000/api/Front/latest.jpg
-  - delay:
-      hours: 0
-      milliseconds: 500
-      minutes: 0
-      seconds: 0
+  - action: camera.snapshot
+    alias: Grab a live 4K still from the camera
+    continue_on_error: true
+    data:
+      filename: /config/www/cameras/doorbell_4k.jpg
+    target:
+      entity_id: camera.ds_2cd2087g2_lu20210722aawrg35627785_101
+  - action: shell_command.doorbell_photo
+    alias: 'Build the photo: full scene on top, zoom on the person below'
+    continue_on_error: true
+    response_variable: job
+  - variables:
+      info: '{{ (job.stdout | from_json(default={})) if job is defined and job.stdout
+        is defined else {} }}'
+  - alias: Use the new photo, or the old Frigate image if it failed
+    variables:
+      photo: '{{ ''/config/www/cameras/doorbell_photo.jpg'' if info.get(''photo'',''none'')
+        != ''none'' else ''/config/www/cameras/front_yard.jpg'' }}'
+  - if:
+    - condition: template
+      value_template: '{{ info.get(''photo'',''none'') == ''none'' }}'
+    then:
+    - delay:
+        hours: 0
+        milliseconds: 500
+        minutes: 0
+        seconds: 0
+  - action: logbook.log
+    continue_on_error: true
+    data:
+      entity_id: automation.security_visitor_snapshot_timer
+      message: '{{ info }}'
+      name: Doorbell photo
   - else:
     - else:
       - action: notify.pushover_household
         data:
           data:
-            attachment: /config/www/cameras/front_yard.jpg
+            attachment: '{{ photo }}'
             priority: -1
           message: You have a visitor
           title: Security
@@ -765,7 +793,7 @@
       - action: notify.pushover_household
         data:
           data:
-            attachment: /config/www/cameras/front_yard.jpg
+            attachment: '{{ photo }}'
           message: You have a visitor
           title: Security
     if:
@@ -800,10 +828,14 @@
       - action: notify.pushover_household
         data:
           data:
-            attachment: /config/www/cameras/front_yard.jpg
+            attachment: '{{ photo }}'
             priority: -1
           message: You had a visitor at home
           title: Security
+  - action: shell_command.doorbell_photo_clean
+    alias: Remove the 4K photos
+    continue_on_error: true
+    data: {}
   - action: shell_command.delete_camera_snap
     data: {}
     enabled: true
@@ -6689,4 +6721,234 @@
       message: Lookups via 10.1.1.23 failing for 5 minutes while 1.1.1.1 works.
       notification_id: adguard_dns_not_answering
       title: AdGuard DNS not answering
+  mode: single
+- id: '1797399437963'
+  alias: In-laws – Emergency button pressed
+  description: 'Shelly BLU Button (in-laws house) -> gateway -> webhook. Sends a Pushover
+    emergency (priority 2, repeats every 30s until acknowledged) to the household.
+    60 s debounce: the trailing delay keeps the run active so repeat presses are ignored
+    (mode single, max_exceeded silent).'
+  triggers:
+  - allowed_methods:
+    - POST
+    - GET
+    local_only: false
+    trigger: webhook
+    webhook_id: REDACTED
+  actions:
+  - action: notify.pushover_household
+    data:
+      data:
+        expire: 3600
+        priority: 2
+        retry: 30
+        sound: persistent
+      message: Call Jeff and Sandy now. The emergency button was pressed at Jeff and
+        Sandy's.
+      title: EMERGENCY - Jeff and Sandy's button pressed
+  - delay:
+      hours: 0
+      minutes: 1
+      seconds: 0
+      milliseconds: 0
+    alias: '60 s debounce: later presses are ignored while this runs (mode single,
+      silent)'
+  max_exceeded: silent
+  mode: single
+- id: '1797399438288'
+  alias: In-laws – Gateway heartbeat
+  description: Heartbeat webhook from the Shelly gateway every 5 min; restarts the
+    15 min watchdog timer.
+  triggers:
+  - allowed_methods:
+    - POST
+    - GET
+    local_only: false
+    trigger: webhook
+    webhook_id: REDACTED
+  actions:
+  - action: timer.start
+    data:
+      duration: 00:15:00
+    target:
+      entity_id: timer.inlaws_gateway_heartbeat
+  mode: restart
+- id: '1797399438600'
+  alias: In-laws – Gateway offline
+  description: 'Watchdog timer ran out: no heartbeat from Jeff and Sandy''s gateway
+    for 15 min (power, Wi-Fi or internet).'
+  triggers:
+  - event_data:
+      entity_id: timer.inlaws_gateway_heartbeat
+    event_type: timer.finished
+    trigger: event
+  actions:
+  - action: notify.pushover_tim
+    data:
+      data:
+        priority: 1
+      message: No heartbeat from the gateway for 15 minutes. Check power, Wi-Fi and
+        internet at Jeff and Sandy's.
+      title: Jeff and Sandy's emergency button is OFFLINE
+  mode: single
+- id: '1797720274875'
+  alias: Security – Visitor – Frigate Shadow Test (log only)
+  description: 'Log only, never rings or notifies. Records what a camera + Frigate
+    doorbell would do: daylight = ring on line cross at once; dark = ring only if
+    Frigate sees a person on the property within 2 s. Also logs people only Frigate
+    sees. Created 2026-12-20. Review the Activity log, then switch over or delete.'
+  triggers:
+  - entity_id:
+    - binary_sensor.ds_2cd2087g2_lu20210722aawrg35627785_1_linedetection
+    from: 'off'
+    id: camera
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.property_person_occupancy
+    from: 'off'
+    id: frigate
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.silence_doorbell
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.crow_alarm_doors_front_door
+    state: 'off'
+  - condition: state
+    entity_id: timer.frontdoor_debounce_timer
+    state: idle
+  - alias: Not debounced (ignore the timer the live automation has only just started)
+    condition: template
+    value_template: '{{ is_state(''timer.entrance_debounce_timer'',''idle'') or (now()
+      - states.timer.entrance_debounce_timer.last_changed).total_seconds() < 3 }}'
+  actions:
+  - variables:
+      dark: '{{ is_state(''sun.sun'',''below_horizon'') }}'
+      t0: '{{ as_timestamp(trigger.to_state.last_changed) }}'
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: camera
+      sequence:
+      - alias: Wait for Frigate to see a person (passes at once if it already does)
+        continue_on_timeout: true
+        timeout:
+          seconds: 8
+        wait_template: '{{ is_state(''binary_sensor.property_person_occupancy'',''on'')
+          }}'
+      - variables:
+          delay_s: '{{ [0, (as_timestamp(now()) - t0)] | max | round(2) }}'
+          seen: '{{ wait.completed }}'
+      - action: logbook.log
+        data:
+          entity_id: automation.security_visitor_frigate_shadow_test_log_only
+          message: 'CAMERA | {{ ''dark'' if dark else ''light'' }} | person={{ ''yes
+            after '' ~ delay_s ~ ''s'' if seen else ''no (8s)'' }} | new logic: {{
+            ''RING'' if (not dark) or (seen and delay_s <= 2) else ''SUPPRESS'' }}'
+          name: Doorbell shadow test
+    - conditions:
+      - condition: trigger
+        id: frigate
+      - condition: state
+        entity_id: binary_sensor.ds_2cd2087g2_lu20210722aawrg35627785_1_linedetection
+        state: 'off'
+      sequence:
+      - alias: Give the camera 8 s to catch up
+        continue_on_timeout: true
+        timeout:
+          seconds: 8
+        wait_template: '{{ is_state(''binary_sensor.ds_2cd2087g2_lu20210722aawrg35627785_1_linedetection'',''on'')
+          }}'
+      - variables:
+          crossed: '{{ wait.completed }}'
+          delay_s: '{{ [0, (as_timestamp(now()) - t0)] | max | round(2) }}'
+      - action: logbook.log
+        data:
+          entity_id: automation.security_visitor_frigate_shadow_test_log_only
+          message: FRIGATE FIRST | {{ 'dark' if dark else 'light' }} | {{ 'camera
+            followed after ' ~ delay_s ~ 's' if crossed else 'camera never triggered'
+            }}
+          name: Doorbell shadow test
+  max: 10
+  mode: parallel
+- id: '1797721547443'
+  alias: Security – Visitor – 4K Photo Trial (Tim only)
+  description: 'Trial, created 2026-12-20. On the camera line cross, sends Tim''s
+    iPhone a quiet Pushover photo: full 4K scene on top, 16:9 zoom on the person below
+    (position from Frigate). The live visitor alert is separate and unchanged. Script:
+    /config/python_scripts/doorbell_photo.py'
+  triggers:
+  - entity_id:
+    - binary_sensor.ds_2cd2087g2_lu20210722aawrg35627785_1_linedetection
+    from: 'off'
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.silence_doorbell
+    state: 'off'
+  - condition: state
+    entity_id: binary_sensor.crow_alarm_doors_front_door
+    state: 'off'
+  - condition: state
+    entity_id: timer.frontdoor_debounce_timer
+    state: idle
+  - alias: Not debounced (ignore the timer the live automation has only just started)
+    condition: template
+    value_template: '{{ is_state(''timer.entrance_debounce_timer'',''idle'') or (now()
+      - states.timer.entrance_debounce_timer.last_changed).total_seconds() < 3 }}'
+  actions:
+  - variables:
+      t0: '{{ now().timestamp() }}'
+  - action: camera.snapshot
+    alias: Grab a live 4K still from the camera
+    continue_on_error: true
+    data:
+      filename: /config/www/cameras/doorbell_4k.jpg
+    target:
+      entity_id: camera.ds_2cd2087g2_lu20210722aawrg35627785_101
+  - action: shell_command.doorbell_photo
+    alias: Build the photo
+    continue_on_error: true
+    response_variable: job
+  - variables:
+      info: '{{ (job.stdout | from_json(default={})) if job is defined and job.stdout
+        is defined else {} }}'
+      took: '{{ (now().timestamp() - t0) | round(1) }}'
+  - else:
+    - action: notify.pushover_tim
+      continue_on_error: true
+      data:
+        data:
+          priority: -1
+        message: 'Photo failed: {{ info }}'
+        target: tim-iphone
+        title: 4K photo trial
+    if:
+    - condition: template
+      value_template: '{{ info.get(''photo'',''none'') != ''none'' }}'
+    then:
+    - action: notify.pushover_tim
+      continue_on_error: true
+      data:
+        data:
+          attachment: /config/www/cameras/doorbell_photo.jpg
+          priority: -1
+        message: '{{ ''Zoomed on '' ~ info.get(''people'') ~ ('' person'' if info.get(''people'')
+          == 1 else '' people'') if info.get(''zoom'') else ''No person found by Frigate,
+          full scene only'' }}. Ready after {{ took }} s{{ '' (4K grab failed, Frigate
+          image used)'' if info.get(''photo'') == ''frigate_fallback'' else '''' }}'
+        target: tim-iphone
+        title: 4K photo trial
+  - action: logbook.log
+    data:
+      entity_id: automation.security_visitor_4k_photo_trial_tim_only
+      message: '{{ info }} | ready after {{ took }} s'
+      name: Doorbell photo trial
+  - action: shell_command.doorbell_photo_clean
+    alias: Remove the photos
+  max_exceeded: silent
   mode: single

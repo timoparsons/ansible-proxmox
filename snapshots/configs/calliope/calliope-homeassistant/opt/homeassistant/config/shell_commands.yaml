@@ -4,6 +4,8 @@
 #camera_snap: ffmpeg -y -rtsp_transport tcp -i "rtsp://10.1.1.23:53809/e32214e25af8414f" -frames:v 1 -preset ultrafast -r 1 /config/www/cameras/front_yard.jpg # Scrypted stream
 camera_snap: ffmpeg -y -rtsp_transport tcp -i "rtsp://10.1.1.28:8554/front" -frames:v 1 -preset ultrafast -r 1 /config/www/cameras/front_yard.jpg #go2rtc stream
 delete_camera_snap: rm /config/www/cameras/front_yard.jpg
+doorbell_photo: "python3 /config/python_scripts/doorbell_photo.py" # 4K scene plus zoom on the person (trial, 2026-12-20)
+doorbell_photo_clean: "rm -f /config/www/cameras/doorbell_4k.jpg /config/www/cameras/doorbell_photo.jpg"
 
 # Projector
 projector_off: curl -s "http://10.1.1.80:6095/controller?action=keyevent&keycode=power"

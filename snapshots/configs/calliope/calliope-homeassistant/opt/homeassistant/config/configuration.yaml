@@ -60,6 +60,7 @@ logger:
   REDACTED warning
   logs:
     ffmpeg: debug
+    custom_components.tapo_control: warning
 
 # Load frontend themes from the themes folder
 frontend:

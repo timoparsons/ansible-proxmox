@@ -373,6 +373,15 @@ filtering:
     - domain: pricebuddy.timparsons.nz
       answer: 10.1.1.24
       enabled: true
+    - domain: n8n.timparsons.nz
+      answer: 10.1.1.24
+      enabled: true
+    - domain: id.timparsons.nz
+      answer: 10.1.1.24
+      enabled: true
+    - domain: login.timparsons.nz
+      answer: 10.1.1.24
+      enabled: true
   safe_fs_patterns:
     - /opt/AdGuardHome/userfilters/*
   max_http_size: 256MB

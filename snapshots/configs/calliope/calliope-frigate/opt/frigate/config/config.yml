@@ -21,8 +21,8 @@ objects:
       min_area: 1500
 
 motion:
-  threshold: 60
-  contour_area: 50
+  threshold: 40
+  contour_area: 30
 
 snapshots:
   enabled: true
@@ -32,7 +32,7 @@ snapshots:
 detect:
   width: 640
   height: 360
-  fps: 4
+  fps: 5
   enabled: true
 
 detectors:
@@ -80,6 +80,7 @@ cameras:
           roles:
             - detect
           input_args: preset-rtsp-restream
+          hwaccel_args: ["-threads", "2"]  # CPU decode: QSV buffering delayed detection by seconds (2026-12-20)
       output_args:
         record: preset-record-generic-audio-aac # record audio
 
@@ -155,8 +156,8 @@ cameras:
           enabled: true
           coordinates: 
             0.562,0.406,0.79,0.411,1,0.453,0.999,0.001,0.001,0,0.001,0.448,0.248,0.442
-      threshold: 60
-      contour_area: 50
+      threshold: 40
+      contour_area: 30
       improve_contrast: true
 version: 0.18-0
 camera_groups:
