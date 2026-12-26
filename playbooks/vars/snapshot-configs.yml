@@ -110,6 +110,16 @@ snapshot_ssh_guests:
     files:
       - {learn: /opt/yams, include: ['.env', '*.env']}
       - {src: /opt/yams/docker-compose.yaml}
+  # auth and mealie: no learn line on purpose. Their .env files hold no secrets (only paths to secret files), and
+  # learning them would scrub harmless values such as IP addresses and names from the compose file.
+  calliope-auth:
+    site: calliope
+    files:
+      - {src: /opt/auth/docker-compose.yml}
+  calliope-mealie:
+    site: calliope
+    files:
+      - {src: /opt/mealie/docker-compose.yml}
 
 # Reached through the Proxmox host with pct (the Ansible key is not installed in these containers).
 snapshot_pct_guests:
