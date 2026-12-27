@@ -17,7 +17,7 @@ ZONE = "property"
 DIR = "/config/www/cameras/"
 LAG = 0.9          # seconds Frigate detection runs behind the live 4K still
 STILL_AGE = 0.2    # the still is taken about this long before the file is written
-MAX_WAIT = 2.2     # longest wait for Frigate, seconds after the still
+MAX_WAIT = 3.2     # longest wait for Frigate, seconds after the still (2.2 gave up too early, 2026-12-23)
 BODY_MARGIN = 1.25 # crop height = person height x this (lower = tighter)
 MIN_CROP = 0.30    # smallest crop height, share of the frame
 MIN_PERSON = 0.28  # assumed smallest person height near the door, share of the frame

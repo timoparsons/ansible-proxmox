@@ -30,3 +30,13 @@ services:
     env_file:
       - /opt/frigate.env
 
+
+  chrony:
+    # NTP for the camera VLAN only, answers on 10.1.20.28. Added 2026-12-23.
+    container_name: chrony
+    build: /opt/chrony
+    image: local/chrony
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - /opt/chrony/chrony.conf:/etc/chrony/chrony.conf:ro

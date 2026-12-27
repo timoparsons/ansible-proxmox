@@ -96,6 +96,19 @@
         description: Social
         icon: reddit.png
 
+
+
+- Calliope:
+    - Papra:
+        href: http://10.1.1.41:1221/
+        description: Documents
+        icon: papra.png
+
+    - Mealie:
+        href: https://mealie.timparsons.nz
+        description: Recipes & meal planning
+        icon: mealie.png
+
     - Pricebuddy:
         href: http://pricebuddy.timparsons.nz
         description: Price Tracking
@@ -181,10 +194,6 @@
         description: Local Ai GUI
         icon: https://img.logo.dev/openwebui.com?token=REDACTED&retina=true
 
-    - Papra:
-        href: http://10.1.1.41:1221/
-        description: Documents
-        icon: papra.png
 
 
 

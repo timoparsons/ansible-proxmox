@@ -232,9 +232,6 @@ readmeabook.timparsons.nz {
     tls {
         dns cloudflare {env.CF_API_TOKEN}
     }
-    forward_auth 10.1.1.29:3000 {
-        uri /api/auth/caddy
-    }
     reverse_proxy 10.1.1.51:3030
 }
 # Auth (CT 129): Pocket ID passkey login and Tinyauth forward_auth gate. Added 2026-12-17.
@@ -256,4 +253,14 @@ login.timparsons.nz {
         dns cloudflare {env.CF_API_TOKEN}
     }
     reverse_proxy 10.1.1.29:3000
+}
+
+mealie.timparsons.nz {
+    tls {
+        dns cloudflare {env.CF_API_TOKEN}
+    }
+    # Pocket ID only: Mealie hides the password form but its API still takes passwords
+    @password_login path /api/auth/token*
+    respond @password_login 403
+    reverse_proxy 10.1.1.43:9925
 }

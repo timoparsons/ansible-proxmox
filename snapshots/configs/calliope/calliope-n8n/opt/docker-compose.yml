@@ -1,6 +1,6 @@
 services:
   n8n:
-    image: n8nio/n8n
+    image: n8nio/n8n:3.7.5  # pinned 2026-12-25: major upgrades are one-way
     container_name: n8n
     restart: unless-stopped
     ports:
@@ -14,6 +14,7 @@ services:
       - GENERIC_TIMEZONE=Pacific/Auckland
       - EXECUTIONS_DATA_PRUNE=true
       - EXECUTIONS_DATA_MAX_AGE=168  # keeps 7 days of execution history
+      - N8N_RUNNERS_TASK_TIMEOUT=300  # n8n 3 default is 60
       - NODE_FUNCTION_ALLOW_EXTERNAL=luxon
       - NODE_PATH=/usr/local/lib/node_modules:/home/node/.n8n/node_modules
       - TZ=Pacific/Auckland

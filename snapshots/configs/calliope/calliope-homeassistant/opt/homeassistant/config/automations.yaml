@@ -552,11 +552,16 @@
       entity_id: person.celeste
       state: home
   - condition: state
-    entity_id: timer.entrance_debounce_timer
-    state: idle
-  - condition: state
     entity_id: binary_sensor.crow_alarm_doors_front_door
     state: 'off'
+  - alias: Front door not opened in the last 2 minutes
+    condition: state
+    entity_id: timer.frontdoor_debounce_timer
+    state: idle
+  - alias: Has not chimed in the last 2 minutes
+    condition: template
+    value_template: '{{ this.attributes.last_triggered is none or (now() - this.attributes.last_triggered).total_seconds()
+      > 120 }}'
   actions:
   - action: shell_command.sonos_doorbell
     data: {}

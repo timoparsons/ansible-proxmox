@@ -40,6 +40,12 @@ layout:
     style: row
     columns: 4
     initiallyCollapsed: false
+
+  Calliope:
+    tab: Home
+    style: row
+    columns: 4
+    initiallyCollapsed: false
     
   # Joy Inc TAB
   Office:

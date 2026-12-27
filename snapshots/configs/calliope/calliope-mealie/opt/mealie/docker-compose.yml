@@ -1,0 +1,19 @@
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0
+    container_name: mealie
+    restart: unless-stopped
+    ports:
+      - "9925:9000"
+    volumes:
+      - ./data:/app/data
+      - ./secrets:/run/mealie-secrets:ro
+    env_file:
+      - mealie.env
+      - oidc.env
+    extra_hosts:
+      - "id.timparsons.nz:10.1.1.24"
+    deploy:
+      resources:
+        limits:
+          memory: 1000M

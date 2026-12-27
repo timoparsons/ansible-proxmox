@@ -1,0 +1,36 @@
+# Auth stack on CT 129 (auth, 10.1.1.29). Created 2026-12-17.
+# Pocket ID: passkey-only OIDC provider at https://id.timparsons.nz
+# Tinyauth: Caddy forward_auth gate at https://login.timparsons.nz, logs in through Pocket ID
+# Versions are pinned on purpose: upgrade by editing the tag, never by following latest.
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3.2.0
+    container_name: pocket-id
+    restart: unless-stopped
+    env_file: /opt/auth/pocket-id.env
+    ports:
+      - "1411:1411"
+    volumes:
+      - /opt/auth/pocket-id/data:/app/data
+      - /opt/auth/pocket-id/cache:/app/cache
+      - /opt/auth/secrets/pocket-id-encryption-key:/run/secrets/encryption_key:ro
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 1m30s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  tinyauth:
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
+    container_name: tinyauth
+    restart: unless-stopped
+    env_file: /opt/auth/tinyauth.env
+    ports:
+      - "3000:3000"
+    volumes:
+      - /opt/auth/tinyauth/data:/data
+    # Reach Pocket ID through Caddy on the LAN, not the public tunnel (LXCs resolve via 1.1.1.1)
+    extra_hosts:
+      - "id.timparsons.nz:10.1.1.24"
+      - "login.timparsons.nz:10.1.1.24"

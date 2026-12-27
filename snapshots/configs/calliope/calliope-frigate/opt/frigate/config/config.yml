@@ -18,7 +18,7 @@ objects:
     - car
   filters:
     person:
-      min_area: 1500
+      min_area: 6000  # 1500 at 640x360, scaled x4 for 1280x720
 
 motion:
   threshold: 40
@@ -30,8 +30,8 @@ snapshots:
     default: 20
 
 detect:
-  width: 640
-  height: 360
+  width: 1280  # was 640x360 from channel 102; 720p from channel 103 to catch missed visitors (2026-12-23)
+  height: 720
   fps: 5
   enabled: true
 
@@ -76,7 +76,7 @@ cameras:
             - record
             - audio # record audio
         - path: 
-            rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@10.1.20.51:554/Streaming/Channels/102/
+            rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@10.1.20.51:554/Streaming/Channels/103/
           roles:
             - detect
           input_args: preset-rtsp-restream
@@ -120,7 +120,7 @@ cameras:
     zones:
       property:
         coordinates: 
-          0.002,1,0.058,0.822,0.109,0.666,0.356,0.686,0.639,0.676,0.819,0.642,0.967,0.626,1,0.662,0.999,0.996
+          0.15,1,0.18,0.74,0.36,0.74,0.36,0.72,0.72,0.72,0.72,0.66,0.86,0.66,0.86,0.64,1,0.64,0.999,0.996  # follows the fence and hedge line, off the footpath (2026-12-23)
         objects: person
         inertia: 2          # How many frames an object must be in a zone before they are considered in the zone
         loitering_time: 0   # Minimum amount of time in seconds that the object must be in the zone for it to activate
